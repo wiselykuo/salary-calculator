@@ -798,7 +798,7 @@
       suppHealthRatePct: 2.11,
       pensionBossRatePct: 6,
       pensionMax: 150000,
-      syncUrl: '',
+      syncUrl: 'https://raw.githubusercontent.com/wiselykuo/salary-calculator/main/rates.json',
       autoSync: true,
       laborBrackets: [
         29500, 30300, 31800, 33300, 34800, 36300,
@@ -832,7 +832,9 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return structuredClone(DEFAULT_CONFIG);
         const parsed = JSON.parse(raw);
-        return mergeConfig(DEFAULT_CONFIG, parsed);
+        const merged = mergeConfig(DEFAULT_CONFIG, parsed);
+        if (!merged.syncUrl) merged.syncUrl = DEFAULT_CONFIG.syncUrl;
+        return merged;
       } catch {
         return structuredClone(DEFAULT_CONFIG);
       }
