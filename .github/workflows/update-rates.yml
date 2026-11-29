@@ -1,0 +1,38 @@
+name: 自動更新台灣勞健保與最低工資標準
+
+on:
+  schedule:
+    # 每月 1 日與 5 日 台灣時間 09:00（UTC 01:00）自動檢查更新
+    - cron: '0 1 1,5 * *'
+  workflow_dispatch: # 支援在 GitHub Actions 頁面手動一鍵觸發
+
+permissions:
+  contents: write
+
+jobs:
+  update-rates:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Fetch latest official NHI & BLI rates
+        run: node scripts/update-rates.mjs
+
+      - name: Commit & push if rates.json changed
+        run: |
+          if git diff --quiet rates.json; then
+            echo "rates.json 無變動，略過 commit。"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add rates.json
+          TODAY=$(TZ='Asia/Taipei' date +'%Y-%m-%d')
+          git commit -m "chore: 自動更新台灣勞健保與最低工資標準 (${TODAY})"
+          git push
