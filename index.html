@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>台灣薪資、勞健保（含雇主給付）與年終試算</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: rgba(37, 99, 235, 0.1);
+      --green: #059669;
+      --green-soft: rgba(5, 150, 105, 0.1);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --rose: #e11d48;
+      --rose-soft: rgba(225, 29, 72, 0.1);
+      --violet: #7c3aed;
+      --violet-soft: rgba(124, 58, 237, 0.1);
+      --teal: #0d9488;
+      --teal-soft: rgba(13, 148, 136, 0.1);
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --primary-soft: rgba(59, 130, 246, 0.18);
+      --green: #34d399;
+      --green-soft: rgba(52, 211, 153, 0.15);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.16);
+      --rose: #fb7185;
+      --rose-soft: rgba(251, 113, 133, 0.16);
+      --violet: #a78bfa;
+      --violet-soft: rgba(167, 139, 250, 0.16);
+      --teal: #2dd4bf;
+      --teal-soft: rgba(45, 212, 191, 0.15);
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.3), 0 4px 16px rgba(0, 0, 0, 0.25);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 24px 16px 48px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .container { max-width: 1040px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+
+    .title-group h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; }
+    .title-group p { font-size: 0.875rem; color: var(--text-muted); margin-top: 4px; }
+
+    .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; align-items: center; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .badge.subtle {
+      background: var(--surface);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    }
+
+    .btn:hover { border-color: var(--primary); color: var(--primary); }
+    .btn:active { transform: scale(0.98); }
+
+    .btn.primary {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+    .btn.primary:hover { background: var(--primary-hover); color: #ffffff; }
+
+    .btn.sm { padding: 6px 11px; font-size: 0.8rem; box-shadow: none; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .card + .card { margin-top: 16px; }
+
+    .section-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field { margin-bottom: 16px; }
+    .field:last-child { margin-bottom: 0; }
+
+    .field-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+
+    label { font-size: 0.85rem; font-weight: 600; color: var(--text); }
+    .field-hint { font-size: 0.78rem; color: var(--text-muted); }
+
+    .input-wrap { position: relative; display: flex; align-items: center; }
+    .input-prefix, .input-suffix {
+      position: absolute;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .input-prefix { left: 12px; }
+    .input-suffix { right: 12px; }
+
+    input[type="number"], input[type="text"], input[type="url"], select {
+      width: 100%;
+      padding: 9px 12px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input.has-prefix { padding-left: 38px; }
+    input.has-suffix { padding-right: 48px; }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      margin-top: 8px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .pill {
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .pill:hover { border-color: var(--primary); color: var(--primary); }
+    .pill.active { background: var(--primary); border-color: var(--primary); color: #ffffff; }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+    .checkbox-row input { width: 15px; height: 15px; accent-color: var(--primary); cursor: pointer; }
+
+    .divider { height: 1px; background: var(--border); margin: 16px 0; }
+
+    /* Settings Drawer */
+    .settings-panel {
+      display: none;
+      margin-bottom: 20px;
+    }
+    .settings-panel.open { display: block; }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .sync-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .sync-row input[type="url"] { flex: 1; min-width: 240px; font-weight: 500; font-size: 0.85rem; }
+
+    .status-msg {
+      margin-top: 10px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      min-height: 1.2em;
+    }
+    .status-msg.ok { color: var(--green); }
+    .status-msg.err { color: var(--rose); }
+
+    /* Results */
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .three-col {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 560px) {
+      .two-col, .three-col { grid-template-columns: 1fr; }
+    }
+
+    .stat-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px 16px;
+    }
+    .stat-card.primary { background: var(--primary-soft); border-color: rgba(37, 99, 235, 0.25); }
+    .stat-card.green { background: var(--green-soft); border-color: rgba(5, 150, 105, 0.25); }
+    .stat-card.teal { background: var(--teal-soft); border-color: rgba(13, 148, 136, 0.25); }
+    .stat-card.amber { background: var(--amber-soft); border-color: rgba(217, 119, 6, 0.25); }
+
+    .stat-label { font-size: 0.8rem; font-weight: 600; color: var(--text-muted); }
+    .stat-value {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-top: 3px;
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-card.primary .stat-value { color: var(--primary); }
+    .stat-card.green .stat-value { color: var(--green); }
+    .stat-card.teal .stat-value { color: var(--teal); }
+    .stat-card.amber .stat-value { color: var(--amber); }
+
+    .stat-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 3px; }
+
+    /* Dual Insurance Card (Employee vs Employer) */
+    .ins-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 15px;
+    }
+
+    .ins-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 6px;
+    }
+
+    .ins-title { font-size: 0.85rem; font-weight: 700; }
+
+    .ins-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .ins-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+    }
+
+    .ins-box .lbl { font-size: 0.75rem; color: var(--text-muted); font-weight: 600; }
+    .ins-box .val {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .ins-box .sub { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
+
+    .text-amber { color: var(--amber); }
+    .text-rose { color: var(--rose); }
+    .text-violet { color: var(--violet); }
+    .text-green { color: var(--green); }
+    .text-teal { color: var(--teal); }
+
+    /* Stacked bar */
+    .bar-wrap { margin-top: 14px; }
+    .bar-track {
+      height: 11px;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+    .bar-seg { height: 100%; transition: width 0.25s ease; }
+    .bar-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    .legend-item { display: flex; align-items: center; gap: 6px; }
+    .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+    /* Table */
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 9px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { font-size: 0.76rem; font-weight: 600; color: var(--text-muted); }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tr:last-child td { border-bottom: none; }
+    tr.group-row td {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--surface-alt);
+      padding: 6px 8px;
+      letter-spacing: 0.03em;
+    }
+    tr.total-row td { font-weight: 700; background: var(--surface-alt); }
+
+    .notice {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      line-height: 1.6;
+      background: var(--amber-soft);
+      color: var(--text);
+      border: 1px solid rgba(217, 119, 6, 0.25);
+      display: none;
+    }
+    .notice.show { display: block; }
+
+    .footnote { font-size: 0.78rem; color: var(--text-muted); line-height: 1.65; }
+    .footnote ul { padding-left: 18px; margin-top: 6px; }
+    .footnote li { margin-bottom: 4px; }
+
+    .tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <div class="badge-row">
+          <span class="badge" id="activeRuleBadge">套用標準：115年（2026）</span>
+          <span class="badge subtle" id="syncBadge">內建最新參數</span>
+        </div>
+        <h1>薪資、勞健保、勞退 6% 與年終試算</h1>
+        <p>輸入月薪與在職月數，同步計算勞工實領、勞健保自付額、雇主給付額（含 6% 勞退）與年終獎金。</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn" id="settingsToggle" type="button">⚙️ 費率 / 自動更新設定</button>
+        <button class="btn" id="themeToggle" type="button">🌙 深色模式</button>
+      </div>
+    </header>
+
+    <!-- Collapsible Law Rates & Auto-Update Settings Panel -->
+    <div class="card settings-panel" id="settingsPanel">
+      <div class="section-title">
+        <span>⚙️ 法規費率、最低工資與自動更新設定</span>
+        <span class="field-hint">修改後立即套用並自動儲存在瀏覽器</span>
+      </div>
+
+      <div class="settings-grid">
+        <div>
+          <label for="cfgYearLabel">年度標準名稱</label>
+          <input id="cfgYearLabel" type="text" value="115年（2026）" />
+        </div>
+        <div>
+          <label for="cfgMinWage">最低工資（元）</label>
+          <input id="cfgMinWage" type="number" min="10000" step="100" value="29500" />
+        </div>
+        <div>
+          <label for="cfgLaborRate">勞保總費率（%，含就保）</label>
+          <input id="cfgLaborRate" type="number" min="0" max="30" step="0.5" value="12.5" />
+        </div>
+        <div>
+          <label for="cfgLaborMax">勞保最高投保級距（元）</label>
+          <input id="cfgLaborMax" type="number" min="30000" step="100" value="45800" />
+        </div>
+        <div>
+          <label for="cfgHealthRate">健保費率（%）</label>
+          <input id="cfgHealthRate" type="number" min="0" max="20" step="0.01" value="5.17" />
+        </div>
+        <div>
+          <label for="cfgHealthAvgDep">雇主健保平均眷口數</label>
+          <input id="cfgHealthAvgDep" type="number" min="1" max="5" step="0.01" value="1.56" />
+        </div>
+        <div>
+          <label for="cfgPensionRate">雇主勞退提繳率（%）</label>
+          <input id="cfgPensionRate" type="number" min="0" max="20" step="0.5" value="6" />
+        </div>
+        <div>
+          <label for="cfgPensionMax">勞退最高提繳級距（元）</label>
+          <input id="cfgPensionMax" type="number" min="30000" step="1000" value="150000" />
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="field">
+        <div class="field-header">
+          <label for="cfgSyncUrl">遠端費率設定檔網址（選填，支援 JSON 自動更新）</label>
+          <span class="field-hint">例：GitHub Raw 的 rates.json 網址</span>
+        </div>
+        <div class="sync-row">
+          <input id="cfgSyncUrl" type="url" placeholder="https://raw.githubusercontent.com/.../rates.json" />
+          <button class="btn primary sm" id="btnSyncNow" type="button">🔄 立即同步</button>
+          <button class="btn sm" id="btnImportJson" type="button">📂 匯入 rates.json</button>
+          <button class="btn sm" id="btnExportJson" type="button">💾 匯出 rates.json</button>
+          <button class="btn sm" id="btnResetDefaults" type="button">↺ 還原 115 年預設</button>
+          <input id="jsonFileInput" type="file" accept=".json,application/json" style="display:none" />
+        </div>
+        <label class="checkbox-row">
+          <input id="cfgAutoSync" type="checkbox" checked />
+          <span>每次開啟頁面時，自動向遠端網址檢查並套用最新費率（若無設定網址則使用本機 / 內建資料）</span>
+        </label>
+        <div class="status-msg" id="settingsStatus"></div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- Left: Inputs -->
+      <div>
+        <div class="card">
+          <div class="section-title">基本輸入</div>
+
+          <div class="field">
+            <div class="field-header">
+              <label for="monthlySalary">月薪</label>
+              <span class="field-hint" id="minWageHint">最低工資 29,500 元</span>
+            </div>
+            <div class="input-wrap">
+              <span class="input-prefix">NT$</span>
+              <input id="monthlySalary" class="has-prefix" type="number" min="0" step="500" value="45000" />
+            </div>
+            <div class="pills" id="salaryPresets">
+              <button class="pill" id="minWagePresetBtn" data-val="29500" type="button">29,500</button>
+              <button class="pill" data-val="36000" type="button">36,000</button>
+              <button class="pill active" data-val="45000" type="button">45,000</button>
+              <button class="pill" data-val="60000" type="button">60,000</button>
+              <button class="pill" data-val="80000" type="button">80,000</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-header">
+              <label for="monthsWorked">在職月數</label>
+              <span class="field-hint" id="monthsRatioLabel">佔全年 100%</span>
+            </div>
+            <div class="input-wrap">
+              <input id="monthsWorked" class="has-suffix" type="number" min="0" max="12" step="0.5" value="12" />
+              <span class="input-suffix">個月</span>
+            </div>
+            <input id="monthsSlider" type="range" min="0" max="12" step="0.5" value="12" />
+            <div class="pills" id="monthPresets">
+              <button class="pill" data-val="3" type="button">3 個月</button>
+              <button class="pill" data-val="6" type="button">6 個月</button>
+              <button class="pill" data-val="9" type="button">9 個月</button>
+              <button class="pill active" data-val="12" type="button">滿 12 個月</button>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+          <div class="section-title">年終與投保設定</div>
+
+          <div class="field">
+            <div class="field-header">
+              <label for="bonusMonths">年終獎金基數</label>
+              <span class="field-hint">滿一年發放月數</span>
+            </div>
+            <div class="input-wrap">
+              <input id="bonusMonths" class="has-suffix" type="number" min="0" max="24" step="0.5" value="1" />
+              <span class="input-suffix">個月</span>
+            </div>
+            <div class="pills" id="bonusPresets">
+              <button class="pill" data-val="0" type="button">無年終</button>
+              <button class="pill active" data-val="1" type="button">1 個月</button>
+              <button class="pill" data-val="1.5" type="button">1.5 個月</button>
+              <button class="pill" data-val="2" type="button">2 個月</button>
+              <button class="pill" data-val="3" type="button">3 個月</button>
+            </div>
+            <label class="checkbox-row">
+              <input id="prorateBonus" type="checkbox" checked />
+              <span>年終按在職月數比例計算（在職月數 ÷ 12）</span>
+            </label>
+          </div>
+
+          <div class="field">
+            <div class="field-header">
+              <label for="dependents">健保依附眷屬人數</label>
+              <span class="field-hint">超過 3 口以 3 口計</span>
+            </div>
+            <select id="dependents">
+              <option value="0" selected>0 人（僅本人）</option>
+              <option value="1">1 人（本人 + 1 眷）</option>
+              <option value="2">2 人（本人 + 2 眷）</option>
+              <option value="3">3 人以上（本人 + 3 眷上限）</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Results -->
+      <div>
+        <div class="card">
+          <div class="section-title">
+            <span>試算總覽</span>
+            <span class="tag" id="periodBadge">在職 12 個月</span>
+          </div>
+
+          <!-- Row 1: Gross & Net -->
+          <div class="two-col">
+            <div class="stat-card primary">
+              <div class="stat-label">年度總薪資（稅前，含年終）</div>
+              <div class="stat-value" id="grossAnnual">NT$ 0</div>
+              <div class="stat-sub" id="grossSub">本薪 + 年終</div>
+            </div>
+            <div class="stat-card green">
+              <div class="stat-label">勞工預估實領總額（扣勞健保後）</div>
+              <div class="stat-value" id="netAnnual">NT$ 0</div>
+              <div class="stat-sub" id="netMonthlySub">平時每月實領 NT$ 0</div>
+            </div>
+          </div>
+
+          <!-- Row 2: Labor & Health (Employee + Employer side by side!) -->
+          <div class="two-col">
+            <div class="ins-card">
+              <div class="ins-head">
+                <span class="ins-title">勞保（含就業保險）</span>
+                <span class="tag" id="laborBracketTag">級距 0</span>
+              </div>
+              <div class="ins-split">
+                <div class="ins-box">
+                  <div class="lbl">勞工自付（20%）</div>
+                  <div class="val text-rose" id="laborEmpTotal">NT$ 0</div>
+                  <div class="sub" id="laborEmpMonth">每月 NT$ 0</div>
+                </div>
+                <div class="ins-box">
+                  <div class="lbl">雇主給付（70%）</div>
+                  <div class="val text-teal" id="laborBossTotal">NT$ 0</div>
+                  <div class="sub" id="laborBossMonth">每月 NT$ 0</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="ins-card">
+              <div class="ins-head">
+                <span class="ins-title">全民健康保險</span>
+                <span class="tag" id="healthBracketTag">級距 0</span>
+              </div>
+              <div class="ins-split">
+                <div class="ins-box">
+                  <div class="lbl">勞工自付（30%）</div>
+                  <div class="val text-violet" id="healthEmpTotal">NT$ 0</div>
+                  <div class="sub" id="healthEmpMonth">每月 NT$ 0</div>
+                </div>
+                <div class="ins-box">
+                  <div class="lbl" id="healthBossLabel">雇主給付（60%×1.56）</div>
+                  <div class="val text-teal" id="healthBossTotal">NT$ 0</div>
+                  <div class="sub" id="healthBossMonth">每月 NT$ 0</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Row 3: Bonus, Employer Pension 6%, Total Employer Statutory Cost -->
+          <div class="three-col" style="margin-bottom: 0;">
+            <div class="stat-card amber">
+              <div class="stat-label">預估年終獎金</div>
+              <div class="stat-value" id="bonusAmount" style="font-size:1.25rem;">NT$ 0</div>
+              <div class="stat-sub" id="bonusFormula">1 個月 × 100%</div>
+            </div>
+            <div class="stat-card teal">
+              <div class="stat-label" id="pensionCardLabel">雇主勞退提繳（6%）</div>
+              <div class="stat-value" id="pensionBossTotal" style="font-size:1.25rem;">NT$ 0</div>
+              <div class="stat-sub" id="pensionBossSub">每月 NT$ 0（級距 0）</div>
+            </div>
+            <div class="stat-card teal">
+              <div class="stat-label">雇主法定給付總計</div>
+              <div class="stat-value" id="bossInsTotal" style="font-size:1.25rem;">NT$ 0</div>
+              <div class="stat-sub" id="bossInsSub">每月 NT$ 0｜含勞健保與勞退</div>
+            </div>
+          </div>
+
+          <div class="bar-wrap">
+            <div class="bar-track">
+              <div class="bar-seg" id="barBase" style="background: var(--primary);"></div>
+              <div class="bar-seg" id="barBonus" style="background: var(--amber);"></div>
+              <div class="bar-seg" id="barLabor" style="background: var(--rose);"></div>
+              <div class="bar-seg" id="barHealth" style="background: var(--violet);"></div>
+            </div>
+            <div class="bar-legend">
+              <span class="legend-item"><span class="dot" style="background: var(--primary);"></span>實領本薪 <strong id="pctBase">0%</strong></span>
+              <span class="legend-item"><span class="dot" style="background: var(--amber);"></span>年終獎金 <strong id="pctBonus">0%</strong></span>
+              <span class="legend-item"><span class="dot" style="background: var(--rose);"></span>勞保自付 <strong id="pctLabor">0%</strong></span>
+              <span class="legend-item"><span class="dot" style="background: var(--violet);"></span>健保自付 <strong id="pctHealth">0%</strong></span>
+            </div>
+          </div>
+
+          <div class="notice" id="suppNotice"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">每月與在職期間明細（含勞工與雇主）</div>
+          <table>
+            <thead>
+              <tr>
+                <th>項目</th>
+                <th>投保級距 / 計算說明</th>
+                <th class="num">每月金額</th>
+                <th class="num" id="colPeriodHeader">在職 12 個月合計</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="group-row"><td colspan="4">薪資與獎金（稅前）</td></tr>
+              <tr>
+                <td>本薪（稅前）</td>
+                <td class="field-hint">輸入月薪</td>
+                <td class="num" id="tblBaseMonth">—</td>
+                <td class="num" id="tblBaseTotal">—</td>
+              </tr>
+              <tr>
+                <td>年終獎金</td>
+                <td class="field-hint" id="tblBonusNote">—</td>
+                <td class="num">—</td>
+                <td class="num text-amber" id="tblBonusTotal">—</td>
+              </tr>
+
+              <tr class="group-row"><td colspan="4">勞工自付扣款</td></tr>
+              <tr>
+                <td>勞保自付額（20%）</td>
+                <td class="field-hint" id="tblLaborBracket">—</td>
+                <td class="num text-rose" id="tblLaborMonth">—</td>
+                <td class="num text-rose" id="tblLaborTotal">—</td>
+              </tr>
+              <tr>
+                <td>健保自付額（30%）</td>
+                <td class="field-hint" id="tblHealthBracket">—</td>
+                <td class="num text-violet" id="tblHealthMonth">—</td>
+                <td class="num text-violet" id="tblHealthTotal">—</td>
+              </tr>
+              <tr id="suppRow" style="display:none;">
+                <td>二代健保補充保費（2.11%）</td>
+                <td class="field-hint">年終超過 4 倍健保投保金額</td>
+                <td class="num">—</td>
+                <td class="num text-violet" id="tblSuppTotal">—</td>
+              </tr>
+              <tr class="total-row">
+                <td>勞工預估實領金額</td>
+                <td class="field-hint">扣勞健保後（未計所得稅與勞退自提）</td>
+                <td class="num text-green" id="tblNetMonth">—</td>
+                <td class="num text-green" id="tblNetTotal">—</td>
+              </tr>
+
+              <tr class="group-row"><td colspan="4">雇主法定給付額（公司額外負擔，不扣員工薪水）</td></tr>
+              <tr>
+                <td>勞保雇主給付（70%）</td>
+                <td class="field-hint" id="tblEmpLaborNote">投保級距 × 12.5% × 70%</td>
+                <td class="num text-teal" id="empLaborMonth">—</td>
+                <td class="num text-teal" id="empLaborTotal">—</td>
+              </tr>
+              <tr>
+                <td>健保雇主給付（60%）</td>
+                <td class="field-hint" id="tblEmpHealthNote">投保級距 × 5.17% × 60% × 1.56</td>
+                <td class="num text-teal" id="empHealthMonth">—</td>
+                <td class="num text-teal" id="empHealthTotal">—</td>
+              </tr>
+              <tr>
+                <td id="tblEmpPensionTitle">勞退雇主提繳（6%）</td>
+                <td class="field-hint" id="tblEmpPensionNote">勞退級距 × 6%（存入個人專戶）</td>
+                <td class="num text-teal" id="empPensionMonth">—</td>
+                <td class="num text-teal" id="empPensionTotal">—</td>
+              </tr>
+              <tr class="total-row">
+                <td>雇主法定給付合計</td>
+                <td class="field-hint">勞保雇主 + 健保雇主 + 勞退提繳</td>
+                <td class="num text-teal" id="empTotalMonth">—</td>
+                <td class="num text-teal" id="empTotalAll">—</td>
+              </tr>
+              <tr>
+                <td><strong>公司總人事支出（參考）</strong></td>
+                <td class="field-hint">稅前總薪資（含年終）+ 雇主勞健保與勞退</td>
+                <td class="num" id="companyMonthCost">—</td>
+                <td class="num"><strong id="companyTotalCost">—</strong></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="divider"></div>
+          <div class="footnote" id="rateFootnote"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'tw_salary_calc_config_v2';
+
+    const DEFAULT_CONFIG = {
+      yearLabel: '115年（2026）',
+      updatedAt: '2026-01-01',
+      minWage: 29500,
+      laborRatePct: 12.5,
+      laborEmpSharePct: 20,
+      laborBossSharePct: 70,
+      laborMax: 45800,
+      healthRatePct: 5.17,
+      healthEmpSharePct: 30,
+      healthBossSharePct: 60,
+      healthAvgDep: 1.56,
+      healthMax: 313000,
+      suppHealthRatePct: 2.11,
+      pensionBossRatePct: 6,
+      pensionMax: 150000,
+      syncUrl: '',
+      autoSync: true,
+      laborBrackets: [
+        29500, 30300, 31800, 33300, 34800, 36300,
+        38200, 40100, 42000, 43900, 45800
+      ],
+      healthBrackets: [
+        29500, 30300, 31800, 33300, 34800, 36300, 38200, 40100, 42000, 43900,
+        45800, 48200, 50600, 53000, 55400, 57800, 60800, 63800, 66800, 69800,
+        72800, 76500, 80200, 83900, 87600, 92100, 96600, 101100, 105600, 110100,
+        115500, 120900, 126300, 131700, 137100, 142500, 147900, 150000, 156400, 162800,
+        169200, 175600, 182000, 189500, 197000, 204500, 212000, 219500, 228200, 236900,
+        245600, 254300, 263000, 273000, 283000, 293000, 303000, 313000
+      ],
+      pensionBrackets: [
+        1500, 3000, 4500, 6000, 7500, 8700, 9900, 11100, 12540, 13500,
+        15840, 16500, 17280, 17880, 19047, 20008, 21009, 22000, 23100, 24000,
+        25250, 26400, 27600, 28590, 29500, 30300, 31800, 33300, 34800, 36300,
+        38200, 40100, 42000, 43900, 45800, 48200, 50600, 53000, 55400, 57800,
+        60800, 63800, 66800, 69800, 72800, 76500, 80200, 83900, 87600, 92100,
+        96600, 101100, 105600, 110100, 115500, 120900, 126300, 131700, 137100, 142500,
+        147900, 150000
+      ]
+    };
+
+    let config = loadSavedConfig();
+
+    const $ = (id) => document.getElementById(id);
+
+    function loadSavedConfig() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_CONFIG);
+        const parsed = JSON.parse(raw);
+        return mergeConfig(DEFAULT_CONFIG, parsed);
+      } catch {
+        return structuredClone(DEFAULT_CONFIG);
+      }
+    }
+
+    function mergeConfig(base, incoming) {
+      return {
+        ...structuredClone(base),
+        ...incoming,
+        laborBrackets: Array.isArray(incoming.laborBrackets) && incoming.laborBrackets.length > 0
+          ? incoming.laborBrackets
+          : base.laborBrackets,
+        healthBrackets: Array.isArray(incoming.healthBrackets) && incoming.healthBrackets.length > 0
+          ? incoming.healthBrackets
+          : base.healthBrackets,
+        pensionBrackets: Array.isArray(incoming.pensionBrackets) && incoming.pensionBrackets.length > 0
+          ? incoming.pensionBrackets
+          : base.pensionBrackets
+      };
+    }
+
+    function saveConfig() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+      } catch {
+        // ignore storage quota / private mode errors
+      }
+    }
+
+    // Dynamically adjust brackets whenever minWage or maxCap changes
+    function getEffectiveBrackets(baseList, minWage, maxCap) {
+      const cleanMin = Math.max(1000, Math.round(minWage));
+      const cleanMax = Math.max(cleanMin, Math.round(maxCap));
+      const middle = baseList.filter((b) => b > cleanMin && b <= cleanMax);
+      const list = [cleanMin, ...middle];
+      if (list[list.length - 1] < cleanMax) {
+        list.push(cleanMax);
+      }
+      return list;
+    }
+
+    // Pension table retains low-wage brackets (from 1,500) and ensures minWage & maxCap exist
+    function getEffectivePensionBrackets(baseList, minWage, maxCap) {
+      const cleanMax = Math.max(1500, Math.round(maxCap));
+      const set = new Set(baseList.filter((b) => b <= cleanMax));
+      if (minWage >= 1500 && minWage <= cleanMax) set.add(Math.round(minWage));
+      set.add(cleanMax);
+      return Array.from(set).sort((a, b) => a - b);
+    }
+
+    function findBracket(salary, brackets) {
+      for (let i = 0; i < brackets.length; i++) {
+        if (salary <= brackets[i]) return { level: i + 1, amount: brackets[i] };
+      }
+      return { level: brackets.length, amount: brackets[brackets.length - 1] };
+    }
+
+    function fmt(n) { return 'NT$ ' + Math.round(n).toLocaleString('zh-TW'); }
+    function fmtSign(n) {
+      const r = Math.round(n);
+      return r === 0 ? 'NT$ 0' : '-NT$ ' + r.toLocaleString('zh-TW');
+    }
+    function fmtNum(n) { return Math.round(n).toLocaleString('zh-TW'); }
+
+    function setStatus(msg, type = '') {
+      const el = $('settingsStatus');
+      el.textContent = msg;
+      el.className = 'status-msg' + (type ? ' ' + type : '');
+    }
+
+    function hydrateSettingsUI() {
+      $('cfgYearLabel').value = config.yearLabel;
+      $('cfgMinWage').value = config.minWage;
+      $('cfgLaborRate').value = config.laborRatePct;
+      $('cfgLaborMax').value = config.laborMax;
+      $('cfgHealthRate').value = config.healthRatePct;
+      $('cfgHealthAvgDep').value = config.healthAvgDep;
+      $('cfgPensionRate').value = config.pensionBossRatePct;
+      $('cfgPensionMax').value = config.pensionMax;
+      $('cfgSyncUrl').value = config.syncUrl || '';
+      $('cfgAutoSync').checked = config.autoSync !== false;
+
+      $('activeRuleBadge').textContent = `套用標準：${config.yearLabel}`;
+      $('minWageHint').textContent = `最低工資 ${fmtNum(config.minWage)} 元`;
+      $('minWagePresetBtn').dataset.val = config.minWage;
+      $('minWagePresetBtn').textContent = fmtNum(config.minWage);
+      $('healthBossLabel').textContent = `雇主給付（${config.healthBossSharePct}%×${config.healthAvgDep}）`;
+      $('pensionCardLabel').textContent = `雇主勞退提繳（${config.pensionBossRatePct}%）`;
+      $('tblEmpPensionTitle').textContent = `勞退雇主提繳（${config.pensionBossRatePct}%）`;
+    }
+
+    function syncActivePills(containerId, currentVal) {
+      const buttons = $(containerId).querySelectorAll('.pill');
+      buttons.forEach((btn) => {
+        btn.classList.toggle('active', parseFloat(btn.dataset.val) === parseFloat(currentVal));
+      });
+    }
+
+    function calculate() {
+      const salary = Math.max(0, parseFloat($('monthlySalary').value) || 0);
+      const months = Math.min(12, Math.max(0, parseFloat($('monthsWorked').value) || 0));
+      const bonusMonths = Math.max(0, parseFloat($('bonusMonths').value) || 0);
+      const prorateBonus = $('prorateBonus').checked;
+      const dependents = Math.min(3, Math.max(0, parseInt($('dependents').value, 10) || 0));
+
+      $('monthsSlider').value = months;
+      syncActivePills('salaryPresets', salary);
+      syncActivePills('monthPresets', months);
+      syncActivePills('bonusPresets', bonusMonths);
+
+      const ratio = months / 12;
+      $('monthsRatioLabel').textContent = `佔全年 ${(ratio * 100).toFixed(1).replace(/\.0$/, '')}%`;
+
+      const monthsText = Number.isInteger(months) ? months : months.toFixed(1);
+      $('periodBadge').textContent = `在職 ${monthsText} 個月`;
+      $('colPeriodHeader').textContent = `在職 ${monthsText} 個月合計`;
+
+      const laborBrackets = getEffectiveBrackets(config.laborBrackets, config.minWage, config.laborMax);
+      const healthBrackets = getEffectiveBrackets(config.healthBrackets, config.minWage, config.healthMax);
+      const pensionBrackets = getEffectivePensionBrackets(config.pensionBrackets, config.minWage, config.pensionMax);
+
+      const labor = salary > 0 ? findBracket(salary, laborBrackets) : { level: 0, amount: 0 };
+      const health = salary > 0 ? findBracket(salary, healthBrackets) : { level: 0, amount: 0 };
+      const pension = salary > 0 ? findBracket(salary, pensionBrackets) : { level: 0, amount: 0 };
+
+      const laborRate = config.laborRatePct / 100;
+      const laborEmpShare = config.laborEmpSharePct / 100;
+      const laborBossShare = config.laborBossSharePct / 100;
+
+      const healthRate = config.healthRatePct / 100;
+      const healthEmpShare = config.healthEmpSharePct / 100;
+      const healthBossShare = config.healthBossSharePct / 100;
+      const suppRate = config.suppHealthRatePct / 100;
+      const pensionBossRate = config.pensionBossRatePct / 100;
+
+      const roundExact = (v) => Math.round(Number(v.toFixed(6)));
+
+      // Monthly insurance (employee)
+      const laborMonth = roundExact(labor.amount * laborRate * laborEmpShare);
+      const healthSingle = roundExact(health.amount * healthRate * healthEmpShare);
+      const healthMonth = healthSingle * (1 + dependents);
+
+      // Monthly insurance & pension (employer)
+      const empLaborMonth = roundExact(labor.amount * laborRate * laborBossShare);
+      const empHealthMonth = roundExact(health.amount * healthRate * healthBossShare * config.healthAvgDep);
+      const empPensionMonth = roundExact(pension.amount * pensionBossRate);
+      const empAllMonth = empLaborMonth + empHealthMonth + empPensionMonth;
+
+      // Totals for employment period
+      const baseTotal = Math.round(salary * months);
+      const effectiveBonusMonths = prorateBonus ? bonusMonths * ratio : bonusMonths;
+      const bonusTotal = Math.round(salary * effectiveBonusMonths);
+      const grossAnnual = baseTotal + bonusTotal;
+
+      const laborTotal = Math.round(laborMonth * months);
+      const healthTotal = Math.round(healthMonth * months);
+
+      const empLaborTotal = Math.round(empLaborMonth * months);
+      const empHealthTotal = Math.round(empHealthMonth * months);
+      const empPensionTotal = Math.round(empPensionMonth * months);
+      const empAllTotal = empLaborTotal + empHealthTotal + empPensionTotal;
+
+      const suppThreshold = health.amount * 4;
+      const suppHealth = (health.amount > 0 && bonusTotal > suppThreshold)
+        ? Math.round((bonusTotal - suppThreshold) * suppRate)
+        : 0;
+
+      const totalDeductions = laborTotal + healthTotal + suppHealth;
+      const netAnnual = Math.max(0, grossAnnual - totalDeductions);
+      const netMonth = Math.max(0, salary - laborMonth - healthMonth);
+
+      const companyMonthCost = salary + empAllMonth;
+      const companyTotalCost = grossAnnual + empAllTotal;
+
+      // Hero cards
+      $('grossAnnual').textContent = fmt(grossAnnual);
+      $('grossSub').textContent = `本薪 ${fmt(baseTotal)} + 年終 ${fmt(bonusTotal)}`;
+      $('netAnnual').textContent = fmt(netAnnual);
+      $('netMonthlySub').textContent = months > 0
+        ? `平時每月實領 ${fmt(netMonth)}（扣勞健保 ${fmt(laborMonth + healthMonth)}）`
+        : '請輸入在職月數';
+
+      // Dual Insurance Cards
+      $('laborBracketTag').textContent = salary > 0
+        ? `第 ${labor.level} 級 ${fmtNum(labor.amount)}`
+        : '—';
+      $('laborEmpTotal').textContent = fmt(laborTotal);
+      $('laborEmpMonth').textContent = `每月 ${fmt(laborMonth)}`;
+      $('laborBossTotal').textContent = fmt(empLaborTotal);
+      $('laborBossMonth').textContent = `每月 ${fmt(empLaborMonth)}`;
+
+      $('healthBracketTag').textContent = salary > 0
+        ? `第 ${health.level} 級 ${fmtNum(health.amount)}`
+        : '—';
+      $('healthEmpTotal').textContent = fmt(healthTotal + suppHealth);
+      $('healthEmpMonth').textContent = suppHealth > 0
+        ? `每月 ${fmt(healthMonth)} + 補充 ${fmt(suppHealth)}`
+        : `每月 ${fmt(healthMonth)}`;
+      $('healthBossTotal').textContent = fmt(empHealthTotal);
+      $('healthBossMonth').textContent = `每月 ${fmt(empHealthMonth)}`;
+
+      // Bonus, Pension & Employer Total Cards
+      $('bonusAmount').textContent = fmt(bonusTotal);
+      $('bonusFormula').textContent = prorateBonus
+        ? `${bonusMonths} 個月 × ${monthsText}/12 = ${effectiveBonusMonths.toFixed(2).replace(/\.?0+$/, '')} 個月`
+        : `全額發放 ${bonusMonths} 個月`;
+
+      $('pensionBossTotal').textContent = fmt(empPensionTotal);
+      $('pensionBossSub').textContent = salary > 0
+        ? `每月 ${fmt(empPensionMonth)}（級距 ${fmtNum(pension.amount)}）`
+        : '每月 NT$ 0';
+
+      $('bossInsTotal').textContent = fmt(empAllTotal);
+      $('bossInsSub').textContent = `每月 ${fmt(empAllMonth)}｜總支出 ${fmt(companyTotalCost)}`;
+
+      // Bar
+      const netBasePart = Math.max(0, baseTotal - laborTotal - healthTotal);
+      const netBonusPart = Math.max(0, bonusTotal - suppHealth);
+      const denom = grossAnnual > 0 ? grossAnnual : 1;
+
+      const pBase = (netBasePart / denom) * 100;
+      const pBonus = (netBonusPart / denom) * 100;
+      const pLabor = (laborTotal / denom) * 100;
+      const pHealth = ((healthTotal + suppHealth) / denom) * 100;
+
+      $('barBase').style.width = `${pBase}%`;
+      $('barBonus').style.width = `${pBonus}%`;
+      $('barLabor').style.width = `${pLabor}%`;
+      $('barHealth').style.width = `${pHealth}%`;
+
+      $('pctBase').textContent = `${pBase.toFixed(1)}%`;
+      $('pctBonus').textContent = `${pBonus.toFixed(1)}%`;
+      $('pctLabor').textContent = `${pLabor.toFixed(1)}%`;
+      $('pctHealth').textContent = `${pHealth.toFixed(1)}%`;
+
+      // Supp Notice
+      const notice = $('suppNotice');
+      if (suppHealth > 0) {
+        notice.classList.add('show');
+        notice.innerHTML = `<strong>二代健保補充保費提醒：</strong>預估年終（${fmt(bonusTotal)}）超過健保投保金額 4 倍門檻（${fmt(suppThreshold)}），超出部分 <strong>${fmt(bonusTotal - suppThreshold)}</strong> 須扣繳 ${config.suppHealthRatePct}% 補充保費 <strong>${fmt(suppHealth)}</strong>，已計入下方扣款明細。`;
+        $('suppRow').style.display = '';
+        $('tblSuppTotal').textContent = fmtSign(suppHealth);
+      } else {
+        notice.classList.remove('show');
+        $('suppRow').style.display = 'none';
+      }
+
+      // Breakdown Table
+      $('tblBaseMonth').textContent = fmt(salary);
+      $('tblBaseTotal').textContent = fmt(baseTotal);
+
+      $('tblBonusNote').textContent = prorateBonus
+        ? `月薪 × ${bonusMonths} × (${monthsText} ÷ 12)`
+        : `月薪 × ${bonusMonths}（全額）`;
+      $('tblBonusTotal').textContent = fmt(bonusTotal);
+
+      $('tblLaborBracket').textContent = salary > 0
+        ? `第 ${labor.level} 級：${fmtNum(labor.amount)} 元${salary > config.laborMax ? '（上限）' : ''}`
+        : '—';
+      $('tblLaborMonth').textContent = fmtSign(laborMonth);
+      $('tblLaborTotal').textContent = fmtSign(laborTotal);
+
+      $('tblHealthBracket').textContent = salary > 0
+        ? `第 ${health.level} 級：${fmtNum(health.amount)} 元（${1 + dependents} 口）`
+        : '—';
+      $('tblHealthMonth').textContent = fmtSign(healthMonth);
+      $('tblHealthTotal').textContent = fmtSign(healthTotal);
+
+      $('tblNetMonth').textContent = fmt(netMonth);
+      $('tblNetTotal').textContent = fmt(netAnnual);
+
+      $('tblEmpLaborNote').textContent = `級距 × ${config.laborRatePct}% × ${config.laborBossSharePct}%`;
+      $('empLaborMonth').textContent = fmt(empLaborMonth);
+      $('empLaborTotal').textContent = fmt(empLaborTotal);
+
+      $('tblEmpHealthNote').textContent = `級距 × ${config.healthRatePct}% × ${config.healthBossSharePct}% × ${config.healthAvgDep}`;
+      $('empHealthMonth').textContent = fmt(empHealthMonth);
+      $('empHealthTotal').textContent = fmt(empHealthTotal);
+
+      $('tblEmpPensionNote').textContent = salary > 0
+        ? `第 ${pension.level} 級：${fmtNum(pension.amount)} 元${salary > config.pensionMax ? '（上限）' : ''} × ${config.pensionBossRatePct}%`
+        : '—';
+      $('empPensionMonth').textContent = fmt(empPensionMonth);
+      $('empPensionTotal').textContent = fmt(empPensionTotal);
+
+      $('empTotalMonth').textContent = fmt(empAllMonth);
+      $('empTotalAll').textContent = fmt(empAllTotal);
+
+      $('companyMonthCost').textContent = fmt(companyMonthCost);
+      $('companyTotalCost').textContent = fmt(companyTotalCost);
+
+      $('rateFootnote').innerHTML = `
+        <strong>目前套用標準（${config.yearLabel}）：</strong>
+        <ul>
+          <li><strong>勞保（含就業保險）</strong>：合計費率 <strong>${config.laborRatePct}%</strong>（勞工 ${config.laborEmpSharePct}%、雇主 ${config.laborBossSharePct}%）；級距 ${fmtNum(laborBrackets[0])} ～ ${fmtNum(laborBrackets[laborBrackets.length - 1])} 元（共 ${laborBrackets.length} 級）。</li>
+          <li><strong>全民健保</strong>：費率 <strong>${config.healthRatePct}%</strong>（本人 ${config.healthEmpSharePct}%、雇主 ${config.healthBossSharePct}% × 平均眷口數 ${config.healthAvgDep}）；級距 ${fmtNum(healthBrackets[0])} ～ ${fmtNum(healthBrackets[healthBrackets.length - 1])} 元（共 ${healthBrackets.length} 級）。</li>
+          <li><strong>勞工退休金（新制）</strong>：雇主法定提繳 <strong>${config.pensionBossRatePct}%</strong> 至勞工個人專戶（不從薪資扣除）；月提繳分級表 ${fmtNum(pensionBrackets[0])} ～ ${fmtNum(pensionBrackets[pensionBrackets.length - 1])} 元（共 ${pensionBrackets.length} 級）。</li>
+          <li>未來最低工資或費率調整時，可點右上角「⚙️ 費率 / 自動更新設定」手動修改、匯入新 <code>rates.json</code>，或填入遠端 JSON 網址自動同步。</li>
+        </ul>
+      `;
+    }
+
+    // Apply settings inputs -> config
+    function onSettingsChange() {
+      config.yearLabel = $('cfgYearLabel').value.trim() || DEFAULT_CONFIG.yearLabel;
+      config.minWage = Math.max(1000, parseFloat($('cfgMinWage').value) || DEFAULT_CONFIG.minWage);
+      config.laborRatePct = Math.max(0, parseFloat($('cfgLaborRate').value) || 0);
+      config.laborMax = Math.max(config.minWage, parseFloat($('cfgLaborMax').value) || DEFAULT_CONFIG.laborMax);
+      config.healthRatePct = Math.max(0, parseFloat($('cfgHealthRate').value) || 0);
+      config.healthAvgDep = Math.max(1, parseFloat($('cfgHealthAvgDep').value) || DEFAULT_CONFIG.healthAvgDep);
+      config.pensionBossRatePct = Math.max(0, parseFloat($('cfgPensionRate').value) || 0);
+      config.pensionMax = Math.max(1500, parseFloat($('cfgPensionMax').value) || DEFAULT_CONFIG.pensionMax);
+      config.syncUrl = $('cfgSyncUrl').value.trim();
+      config.autoSync = $('cfgAutoSync').checked;
+
+      saveConfig();
+      hydrateSettingsUI();
+      calculate();
+      $('syncBadge').textContent = '已套用自訂設定';
+      setStatus('設定已自動儲存並套用至試算結果。', 'ok');
+    }
+
+    async function syncFromUrl(url, silent = false) {
+      if (!url) {
+        if (!silent) setStatus('請先輸入遠端 rates.json 網址，或使用「匯入 rates.json」。', 'err');
+        return false;
+      }
+      if (!silent) setStatus('正在從遠端同步最新費率...');
+      try {
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (typeof data.minWage !== 'number' || typeof data.laborRatePct !== 'number') {
+          throw new Error('JSON 欄位格式不符（缺少 minWage 或 laborRatePct）');
+        }
+        const prevSyncUrl = config.syncUrl;
+        const prevAutoSync = config.autoSync;
+        config = mergeConfig(DEFAULT_CONFIG, data);
+        config.syncUrl = prevSyncUrl;
+        config.autoSync = prevAutoSync;
+        saveConfig();
+        hydrateSettingsUI();
+        calculate();
+        $('syncBadge').textContent = `已自動同步 (${data.updatedAt || '最新'})`;
+        if (!silent) setStatus(`同步成功！已套用 ${config.yearLabel} 標準。`, 'ok');
+        return true;
+      } catch (err) {
+        if (!silent) setStatus(`同步失敗：${err.message}（請確認網址可公開存取且允許 CORS）`, 'err');
+        return false;
+      }
+    }
+
+    // Try auto-sync on load (remote URL first, else ./rates.json if served via http/https)
+    async function initAutoSync() {
+      if (config.autoSync && config.syncUrl) {
+        await syncFromUrl(config.syncUrl, true);
+      } else if (location.protocol === 'http:' || location.protocol === 'https:') {
+        await syncFromUrl('./rates.json', true);
+      }
+    }
+
+    // Event bindings: calculator inputs
+    ['monthlySalary', 'monthsWorked', 'bonusMonths', 'prorateBonus', 'dependents'].forEach((id) => {
+      $(id).addEventListener('input', calculate);
+      $(id).addEventListener('change', calculate);
+    });
+
+    $('monthsSlider').addEventListener('input', (e) => {
+      $('monthsWorked').value = e.target.value;
+      calculate();
+    });
+
+    ['salaryPresets', 'monthPresets', 'bonusPresets'].forEach((cid) => {
+      const targetMap = {
+        salaryPresets: 'monthlySalary',
+        monthPresets: 'monthsWorked',
+        bonusPresets: 'bonusMonths'
+      };
+      $(cid).addEventListener('click', (e) => {
+        if (e.target.classList.contains('pill')) {
+          $(targetMap[cid]).value = e.target.dataset.val;
+          calculate();
+        }
+      });
+    });
+
+    // Event bindings: settings
+    $('settingsToggle').addEventListener('click', () => {
+      $('settingsPanel').classList.toggle('open');
+    });
+
+    ['cfgYearLabel', 'cfgMinWage', 'cfgLaborRate', 'cfgLaborMax', 'cfgHealthRate', 'cfgHealthAvgDep', 'cfgPensionRate', 'cfgPensionMax', 'cfgSyncUrl', 'cfgAutoSync'].forEach((id) => {
+      $(id).addEventListener('change', onSettingsChange);
+    });
+
+    $('btnSyncNow').addEventListener('click', () => {
+      config.syncUrl = $('cfgSyncUrl').value.trim();
+      saveConfig();
+      syncFromUrl(config.syncUrl, false);
+    });
+
+    $('btnImportJson').addEventListener('click', () => $('jsonFileInput').click());
+    $('jsonFileInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          const prevSyncUrl = config.syncUrl;
+          const prevAutoSync = config.autoSync;
+          config = mergeConfig(DEFAULT_CONFIG, data);
+          config.syncUrl = prevSyncUrl;
+          config.autoSync = prevAutoSync;
+          saveConfig();
+          hydrateSettingsUI();
+          calculate();
+          $('syncBadge').textContent = '已匯入 JSON 設定';
+          setStatus(`已成功匯入 ${file.name}（${config.yearLabel}）。`, 'ok');
+        } catch (err) {
+          setStatus(`匯入失敗：JSON 解析錯誤（${err.message}）`, 'err');
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+      e.target.value = '';
+    });
+
+    $('btnExportJson').addEventListener('click', () => {
+      const exportObj = { ...config };
+      delete exportObj.syncUrl;
+      delete exportObj.autoSync;
+      const blob = new Blob([JSON.stringify(exportObj, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'rates.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      setStatus('已下載目前的 rates.json 設定檔。', 'ok');
+    });
+
+    $('btnResetDefaults').addEventListener('click', () => {
+      config = structuredClone(DEFAULT_CONFIG);
+      saveConfig();
+      hydrateSettingsUI();
+      calculate();
+      $('syncBadge').textContent = '內建最新參數';
+      setStatus('已還原為 115 年（2026）預設費率與級距。', 'ok');
+    });
+
+    // Theme toggle
+    const themeBtn = $('themeToggle');
+    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    if (prefersDark) {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      themeBtn.textContent = '☀️ 淺色模式';
+    }
+    themeBtn.addEventListener('click', () => {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
+      themeBtn.textContent = isDark ? '🌙 深色模式' : '☀️ 淺色模式';
+    });
+
+    hydrateSettingsUI();
+    calculate();
+    initAutoSync();
+  </script>
+</body>
+</html>
